@@ -1,0 +1,60 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="IPC.Plc.Core" Version="1.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="MainForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="MainForm.Designer.cs">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="MainForm.resx">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="ChangeHistoryDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="ChangeHistoryDialog.Designer.cs">
+      <DependentUpon>ChangeHistoryDialog.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="ChangeHistoryDialog.resx">
+      <DependentUpon>ChangeHistoryDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="DetailDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="DetailDialog.Designer.cs">
+      <DependentUpon>DetailDialog.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="DetailDialog.resx">
+      <DependentUpon>DetailDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="DriverSettingsDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="DriverSettingsDialog.Designer.cs">
+      <DependentUpon>DriverSettingsDialog.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="DriverSettingsDialog.resx">
+      <DependentUpon>DriverSettingsDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <!-- 布局和监控逻辑与主窗体共用 MainForm.resx。 -->
+    <EmbeddedResource Remove="MainForm.Layout.resx;MainForm.Monitor.resx" />
+    <Compile Update="MainForm.Layout.cs;MainForm.Monitor.cs;MainForm.Virtual.cs;MainForm.Siemens.cs;MainForm.Mitsubishi.cs;MainForm.Modbus.cs;MainForm.Omron.cs;MainForm.Rockwell.cs;MainForm.Beckhoff.cs;MainForm.LocalPlc.cs;MainForm.OtherPlc.cs;MainForm.Robot.cs;MainForm.Industrial.cs;MainForm.Meter.cs;MainForm.Equipment.cs">
+      <DependentUpon>MainForm.cs</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+  </ItemGroup>
+
+</Project>
