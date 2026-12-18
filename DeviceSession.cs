@@ -20,6 +20,8 @@ internal sealed class MonitorPoint(PointDefinition definition)
 {
     internal PointDefinition Definition => definition;
     internal PlcTag? Tag;
+    internal string? WriteRestriction;
+    internal string? WriteHint;
     internal volatile ChangeStats Stats = new(0, "—", 0);
 }
 
@@ -52,6 +54,7 @@ internal sealed class DeviceSession : IAsyncDisposable
     private readonly Queue<Change> _history = new();
     private CancellationTokenSource? _simulation;
     private Task? _simulator;
+    private readonly HashSet<string> _manualAddresses = new(StringComparer.OrdinalIgnoreCase);
 
     internal DeviceSession(PlcDriverPluginInfo driver)
     {
@@ -128,9 +131,78 @@ internal sealed class DeviceSession : IAsyncDisposable
     private void Register(MonitorPoint point)
     {
         var p = point.Definition;
-        var tag = _device!.AddTag(p.Name, p.Address, p.Type, p.Period, p.Length, p.Offset, TagAccessMode.ReadOnly);
+        point.WriteRestriction = GetWriteRestriction(p, out point.WriteHint);
+        var access = point.WriteRestriction == null ? TagAccessMode.ReadWrite : TagAccessMode.ReadOnly;
+        var tag = _device!.AddTag(p.Name, p.Address, p.Type, p.Period, p.Length, p.Offset, access);
         _registered[tag] = point;
         point.Tag = tag;
+    }
+
+    private string? GetWriteRestriction(PointDefinition point, out string? hint)
+    {
+        hint = null;
+        if (!Driver.Capabilities.SupportsWrite) return "当前驱动不支持写入。";
+        if (point.Type is PlcDataType.DiscreteInput or PlcDataType.DiscreteInputArray)
+            return "离散输入为只读点位。";
+
+        if (Driver.Protocol.StartsWith("Modbus", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!PlcDriverPluginRegistry.TryValidateTag(Options, point.Address, point.Type,
+                    point.Length, point.Offset, out var result) || !result.IsValid)
+                return "无法确认 Modbus 地址区域。";
+            if (result.ReadArea is "DiscreteInput" or "InputRegister") return "Modbus 输入区只读。";
+            if (point.Offset != 0 && !PlcDataTypeHelper.IsArray(point.Type))
+                return "Modbus 标量请直接填写目标地址，偏移设为 0。";
+            if (result.ReadArea == "HoldingRegister" && point.Type == PlcDataType.Bool && !point.Address.Contains("."))
+                hint = "未指定寄存器位号，将覆盖整个保持寄存器（0 或 1）。";
+        }
+        if (IsVirtual && Simulate && IsDemoAddress(point.Address))
+            hint = "写入后仅暂停此地址的模拟变化，重新连接后恢复。";
+        return null;
+    }
+
+    private static bool IsDemoAddress(string address) =>
+        address.Trim().ToUpperInvariant() is "D0" or "D10" or "M0";
+
+    internal string? WriteBlocked(MonitorPoint point)
+    {
+        if (!Running || Status?.IsConnected != true) return "请先连接监控并等待设备上线。";
+        var tag = point.Tag;
+        if (tag == null || !_registered.TryGetValue(tag, out var current) || current != point || !tag.Enabled)
+            return "点位未启用或已变更，请重新选择。";
+        if (tag.Access == TagAccessMode.ReadOnly) return point.WriteRestriction ?? "此点位只读。";
+        if (tag.Snapshot.IsIsolated) return "点位处于隔离状态，请先检查通信和地址。";
+        return null;
+    }
+
+    internal async Task<WriteResult> WriteAsync(MonitorPoint point, object value)
+    {
+        if (WriteBlocked(point) is string reason) throw new InvalidOperationException(reason);
+        if (point.Definition.Type == PlcDataType.String && value is string text)
+            WriteValue.ValidateEncoding(Driver.Protocol, text, point.Definition.Length);
+        var tag = point.Tag!;
+        string address = point.Definition.Address.Trim();
+        bool paused = false;
+        if (IsVirtual && Simulate && IsDemoAddress(address))
+        {
+            lock (_manualAddresses) paused = _manualAddresses.Add(address);
+        }
+
+        // 复用采集中的标签和设备写队列。结果不明时不重发，也不手动覆盖采样缓存。
+        bool written = false;
+        try
+        {
+            var result = await tag.WriteAsync(value);
+            written = result.Success;
+            return result;
+        }
+        finally
+        {
+            if (paused && !written)
+            {
+                lock (_manualAddresses) _manualAddresses.Remove(address);
+            }
+        }
     }
 
     private void Unregister(MonitorPoint point)
@@ -241,9 +313,15 @@ internal sealed class DeviceSession : IAsyncDisposable
             int i = 0;
             do
             {
-                source.Write("D0", PlcDataType.Int32, (1200 + i).ToString(CultureInfo.InvariantCulture), 0);
-                source.Write("D10", PlcDataType.Float, (24 + 2 * Math.Sin(i * 0.26)).ToString("F1", CultureInfo.InvariantCulture), 0);
-                source.Write("M0", PlcDataType.Bool, (i % 10 < 7).ToString(), 0);
+                lock (_manualAddresses)
+                {
+                    if (!_manualAddresses.Contains("D0"))
+                        source.Write("D0", PlcDataType.Int32, (1200 + i).ToString(CultureInfo.InvariantCulture), 0);
+                    if (!_manualAddresses.Contains("D10"))
+                        source.Write("D10", PlcDataType.Float, (24 + 2 * Math.Sin(i * 0.26)).ToString("F1", CultureInfo.InvariantCulture), 0);
+                    if (!_manualAddresses.Contains("M0"))
+                        source.Write("M0", PlcDataType.Bool, (i % 10 < 7).ToString(), 0);
+                }
                 i++;
             } while (await timer.WaitForNextTickAsync(cancellation).ConfigureAwait(false));
         }
@@ -256,6 +334,7 @@ internal sealed class DeviceSession : IAsyncDisposable
         _simulation?.Cancel();
         if (_simulator != null) await _simulator;
         _simulator = null;
+        _manualAddresses.Clear();
         _simulation?.Dispose();
         _simulation = null;
         var manager = _manager;

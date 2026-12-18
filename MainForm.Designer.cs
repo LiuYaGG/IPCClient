@@ -241,6 +241,7 @@
             filterLabel = new Label();
             _search = new TextBox();
             _changes = new Button();
+            _write = new Button();
             _edit = new Button();
             _remove = new Button();
             pointFields = new TableLayoutPanel();
@@ -3520,6 +3521,7 @@
             monitorPanel.Controls.Add(filterLabel);
             monitorPanel.Controls.Add(_search);
             monitorPanel.Controls.Add(_changes);
+            monitorPanel.Controls.Add(_write);
             monitorPanel.Controls.Add(_edit);
             monitorPanel.Controls.Add(_remove);
             monitorPanel.Controls.Add(pointFields);
@@ -3558,7 +3560,7 @@
             _count.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             _count.Location = new Point(111, 11);
             _count.Name = "_count";
-            _count.Size = new Size(660, 34);
+            _count.Size = new Size(634, 34);
             _count.TabIndex = 1;
             _count.AutoEllipsis = true;
             _count.ForeColor = Color.FromArgb(83, 105, 132);
@@ -3569,7 +3571,7 @@
             // filterLabel
             //
             filterLabel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            filterLabel.Location = new Point(784, 11);
+            filterLabel.Location = new Point(758, 11);
             filterLabel.Name = "filterLabel";
             filterLabel.Size = new Size(43, 34);
             filterLabel.TabIndex = 2;
@@ -3582,9 +3584,9 @@
             // _search
             //
             _search.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            _search.Location = new Point(828, 15);
+            _search.Location = new Point(802, 15);
             _search.Name = "_search";
-            _search.Size = new Size(177, 25);
+            _search.Size = new Size(122, 25);
             _search.TabIndex = 3;
             _search.ForeColor = Color.FromArgb(25, 43, 67);
             _search.PlaceholderText = "名称或地址";
@@ -3593,7 +3595,7 @@
             // _changes
             //
             _changes.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            _changes.Location = new Point(1015, 11);
+            _changes.Location = new Point(934, 11);
             _changes.Name = "_changes";
             _changes.Size = new Size(98, 34);
             _changes.TabIndex = 4;
@@ -3607,13 +3609,31 @@
             _changes.UseVisualStyleBackColor = false;
             _changes.Click += Changes_Click;
             //
+            // _write
+            //
+            _write.Enabled = false;
+            _write.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            _write.Location = new Point(1042, 11);
+            _write.Name = "_write";
+            _write.Size = new Size(71, 34);
+            _write.TabIndex = 5;
+            _write.BackColor = Color.White;
+            _write.Cursor = Cursors.Hand;
+            _write.FlatAppearance.BorderColor = Color.FromArgb(149, 183, 227);
+            _write.FlatAppearance.MouseOverBackColor = Color.FromArgb(240, 244, 249);
+            _write.FlatStyle = FlatStyle.Flat;
+            _write.ForeColor = Color.FromArgb(34, 92, 177);
+            _write.Text = "写入";
+            _write.UseVisualStyleBackColor = false;
+            _write.Click += Write_Click;
+            //
             // _edit
             //
             _edit.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             _edit.Location = new Point(1123, 11);
             _edit.Name = "_edit";
             _edit.Size = new Size(71, 34);
-            _edit.TabIndex = 5;
+            _edit.TabIndex = 6;
             _edit.BackColor = Color.White;
             _edit.Cursor = Cursors.Hand;
             _edit.FlatAppearance.BorderColor = Color.FromArgb(211, 221, 234);
@@ -3630,7 +3650,7 @@
             _remove.Location = new Point(1204, 11);
             _remove.Name = "_remove";
             _remove.Size = new Size(71, 34);
-            _remove.TabIndex = 6;
+            _remove.TabIndex = 7;
             _remove.BackColor = Color.White;
             _remove.Cursor = Cursors.Hand;
             _remove.FlatAppearance.BorderColor = Color.FromArgb(211, 221, 234);
@@ -3657,7 +3677,7 @@
             pointFields.Location = new Point(17, 54);
             pointFields.Name = "pointFields";
             pointFields.Size = new Size(681, 57);
-            pointFields.TabIndex = 7;
+            pointFields.TabIndex = 8;
             //
             // _addressLabel
             //
@@ -3717,7 +3737,7 @@
             typeLabel.Location = new Point(708, 54);
             typeLabel.Name = "typeLabel";
             typeLabel.Size = new Size(128, 24);
-            typeLabel.TabIndex = 8;
+            typeLabel.TabIndex = 9;
             typeLabel.AutoEllipsis = true;
             typeLabel.ForeColor = Color.FromArgb(83, 105, 132);
             typeLabel.Text = "数据类型";
@@ -3730,7 +3750,7 @@
             _type.Location = new Point(708, 79);
             _type.Name = "_type";
             _type.Size = new Size(128, 28);
-            _type.TabIndex = 9;
+            _type.TabIndex = 10;
             _type.DropDownStyle = ComboBoxStyle.DropDownList;
             _type.FormattingEnabled = true;
             _type.MaxDropDownItems = 14;
@@ -3743,7 +3763,7 @@
             lengthLabel.Location = new Point(846, 54);
             lengthLabel.Name = "lengthLabel";
             lengthLabel.Size = new Size(74, 24);
-            lengthLabel.TabIndex = 10;
+            lengthLabel.TabIndex = 11;
             lengthLabel.AutoEllipsis = true;
             lengthLabel.ForeColor = Color.FromArgb(83, 105, 132);
             lengthLabel.Text = "长度";
@@ -3756,7 +3776,7 @@
             _length.Location = new Point(846, 79);
             _length.Name = "_length";
             _length.Size = new Size(74, 25);
-            _length.TabIndex = 11;
+            _length.TabIndex = 12;
             _length.ForeColor = Color.FromArgb(25, 43, 67);
             _length.Increment = 1M;
             _length.Maximum = 65535M;
@@ -3770,7 +3790,7 @@
             offsetLabel.Location = new Point(930, 54);
             offsetLabel.Name = "offsetLabel";
             offsetLabel.Size = new Size(78, 24);
-            offsetLabel.TabIndex = 12;
+            offsetLabel.TabIndex = 13;
             offsetLabel.AutoEllipsis = true;
             offsetLabel.ForeColor = Color.FromArgb(83, 105, 132);
             offsetLabel.Text = "元素偏移";
@@ -3783,7 +3803,7 @@
             _offset.Location = new Point(930, 79);
             _offset.Name = "_offset";
             _offset.Size = new Size(78, 25);
-            _offset.TabIndex = 13;
+            _offset.TabIndex = 14;
             _offset.ForeColor = Color.FromArgb(25, 43, 67);
             _offset.Increment = 1M;
             _offset.Maximum = 10000000M;
@@ -3796,7 +3816,7 @@
             tagPeriodLabel.Location = new Point(1018, 54);
             tagPeriodLabel.Name = "tagPeriodLabel";
             tagPeriodLabel.Size = new Size(153, 24);
-            tagPeriodLabel.TabIndex = 14;
+            tagPeriodLabel.TabIndex = 15;
             tagPeriodLabel.AutoEllipsis = true;
             tagPeriodLabel.ForeColor = Color.FromArgb(83, 105, 132);
             tagPeriodLabel.Text = "周期 (ms) · 0 跟随";
@@ -3809,7 +3829,7 @@
             _tagPeriod.Location = new Point(1018, 79);
             _tagPeriod.Name = "_tagPeriod";
             _tagPeriod.Size = new Size(153, 25);
-            _tagPeriod.TabIndex = 15;
+            _tagPeriod.TabIndex = 16;
             _tagPeriod.ForeColor = Color.FromArgb(25, 43, 67);
             _tagPeriod.Increment = 100M;
             _tagPeriod.Maximum = 86400000M;
@@ -3823,7 +3843,7 @@
             _save.Location = new Point(1181, 74);
             _save.Name = "_save";
             _save.Size = new Size(94, 36);
-            _save.TabIndex = 16;
+            _save.TabIndex = 17;
             _save.BackColor = Color.FromArgb(37, 99, 235);
             _save.Cursor = Cursors.Hand;
             _save.FlatAppearance.BorderColor = Color.FromArgb(37, 99, 235);
@@ -3855,7 +3875,7 @@
             _grid.Location = new Point(17, 122);
             _grid.Name = "_grid";
             _grid.Size = new Size(1258, 378);
-            _grid.TabIndex = 17;
+            _grid.TabIndex = 18;
             _grid.AllowUserToAddRows = false;
             _grid.AllowUserToDeleteRows = false;
             _grid.AllowUserToResizeRows = false;
@@ -3880,6 +3900,7 @@
             _grid.CellFormatting += Grid_CellFormatting;
             _grid.CellValueNeeded += Grid_CellValueNeeded;
             _grid.SelectionChanged += Grid_SelectionChanged;
+            _grid.CurrentCellChanged += Grid_SelectionChanged;
             _grid.KeyDown += Grid_KeyDown;
             _grid.Paint += Grid_Paint;
             //
@@ -4367,6 +4388,7 @@
         private Label filterLabel;
         private TextBox _search;
         private Button _changes;
+        private Button _write;
         private Button _edit;
         private Button _remove;
         private TableLayoutPanel pointFields;

@@ -79,6 +79,45 @@ public partial class MainForm : Form
 
     private async void Remove_Click(object? sender, EventArgs e) => await RemovePointAsync();
 
+    private async void Write_Click(object? sender, EventArgs e)
+    {
+        var device = _active;
+        var point = Selected;
+        if (_closing || device.Busy != "" || _editing != null || point == null) return;
+        if (device.WriteBlocked(point) is string reason)
+        {
+            MessageBox.Show(this, reason, "无法写入", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        // 确认后仍然使用打开弹窗时的点位，避免筛选或切换设备导致写错。
+        var tag = point.Tag;
+        using var dialog = new WriteDialog(device, point);
+        if (dialog.ShowDialog(this) != DialogResult.OK || !BeginOperation(device, "正在写入")) return;
+        try
+        {
+            if (tag != point.Tag) throw new InvalidOperationException("点位已变更，请重新核对后再写入。");
+            var result = await device.WriteAsync(point, dialog.Value);
+            var target = $"{point.Definition.Name}（{point.Definition.Address}）";
+            if (!result.Success)
+                throw new InvalidOperationException($"{target} 写入未确认。{result.Error}\r\n请先核对设备实际值，再决定是否重试。");
+            if (!string.IsNullOrWhiteSpace(result.Error))
+            {
+                ShowOperationError(device, new InvalidOperationException($"{target} 已写入，回读异常。{result.Error}"));
+                return;
+            }
+            device.Message = $"{target} 写入成功，显示值以实际采样为准。";
+        }
+        catch (Exception ex)
+        {
+            ShowOperationError(device, ex);
+        }
+        finally
+        {
+            EndOperation(device);
+        }
+    }
+
     private void Changes_Click(object? sender, EventArgs e)
     {
         using var history = new ChangeHistoryDialog(_active);
@@ -255,11 +294,22 @@ public partial class MainForm : Form
         if (!_closing) UpdateState();
     }
 
+    private void UpdateWriteAction()
+    {
+        var reason = _active.Busy != "" ? "请等待当前操作完成。" :
+            _editing != null ? "请先保存或取消编辑。" :
+            Selected is { } point ? _active.WriteBlocked(point) : "请先选择一个点位。";
+        _write.Enabled = reason == null && !_closing;
+        var tip = reason ?? "写入选中的监控点位";
+        if (_tips.GetToolTip(_write) != tip) _tips.SetToolTip(_write, tip);
+    }
+
     private void UpdateActions()
     {
         if (_active == null) return;
         bool idle = _active.Busy.Length == 0;
         _edit.Text = _editing != null ? "取消" : _editCaption;
+        UpdateWriteAction();
         _edit.Enabled = idle && (_editing != null || Selected != null);
         _remove.Enabled = idle && _editing == null && Selected != null;
         _save.Text = _editing != null ? "保存修改" : _saveCaption;
@@ -297,6 +347,7 @@ public partial class MainForm : Form
         }
         _global.Text = $"{_families.Sum(f => f.Devices.Length)} 个驱动      /      {active} 个监控中      /      {online} 个已连接";
         if (!force && !d.Running && d.Busy == "") return;
+        UpdateWriteAction();
         var status = d.Status;
         bool connected = status?.IsConnected == true;
         bool retrying = status?.ConsecutiveFailures > 0 || !string.IsNullOrEmpty(status?.LastError);
@@ -310,12 +361,17 @@ public partial class MainForm : Form
             if (quality == TagQuality.Good) good++;
             else if (quality != TagQuality.Unknown) failed++;
         }
-        _count.Text = $"{d.Points.Count} 个点位" + (d.Running ? $"    {good} 正常    {failed} 异常" : "");
+        string counts = $"{d.Points.Count} 个点位" + (d.Running ? $"    {good} 正常    {failed} 异常" : "");
+        if (_tips.GetToolTip(_count) != counts) _tips.SetToolTip(_count, counts);
+        _count.Text = d.Running && TextRenderer.MeasureText(counts, _count.Font).Width > _count.Width
+            ? $"正常 {good}/{d.Points.Count}" : counts;
         _reads.Text = d.Running ? $"读取 {status?.TotalReads ?? 0:N0} 次     失败 {status?.FailedReads ?? 0:N0} 次" : "双击表格行查看完整数据";
         string error = d.Fault.Length > 0 ? d.Fault : status?.LastError ?? "";
         if (d.Dropped > 0) error = $"已丢弃 {d.Dropped} 条通知，变化统计可能不完整。 " + error;
         _message.ForeColor = d.MessageIsError || error.Length > 0 ? Red : Muted;
         _message.Text = d.Busy.Length > 0 ? d.Busy + "…" : error.Length > 0 ? error :
+            d.MessageIsError ? d.Message :
+            connected && Selected?.WriteRestriction is string readOnly ? readOnly :
             d.Message.Length > 0 ? d.Message :
             d.IsVirtual && d.Simulate ? (d.Running ? "本机模拟  ·  D0、D10、M0 每 500 ms 更新一次" :
                 "点击“连接监控”查看 D0、D10 和 M0 的模拟变化。") :

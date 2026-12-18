@@ -40,6 +40,15 @@
     <EmbeddedResource Update="DetailDialog.resx">
       <DependentUpon>DetailDialog.cs</DependentUpon>
     </EmbeddedResource>
+    <Compile Update="WriteDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="WriteDialog.Designer.cs">
+      <DependentUpon>WriteDialog.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="WriteDialog.resx">
+      <DependentUpon>WriteDialog.cs</DependentUpon>
+    </EmbeddedResource>
     <Compile Update="DriverSettingsDialog.cs">
       <SubType>Form</SubType>
     </Compile>
