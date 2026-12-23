@@ -25,6 +25,8 @@
             signalMark = new Panel();
             titleLabel = new Label();
             _global = new Label();
+            _import = new Button();
+            _export = new Button();
             deviceTabs = new TabControl();
             tabVirtual = new TabPage();
             pageVirtualConnectionTitle = new Label();
@@ -341,6 +343,8 @@
             headerPanel.Controls.Add(signalMark);
             headerPanel.Controls.Add(titleLabel);
             headerPanel.Controls.Add(_global);
+            headerPanel.Controls.Add(_import);
+            headerPanel.Controls.Add(_export);
             headerPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             headerPanel.Location = new Point(0, 0);
             headerPanel.Name = "headerPanel";
@@ -360,7 +364,7 @@
             //
             titleLabel.Location = new Point(62, 0);
             titleLabel.Name = "titleLabel";
-            titleLabel.Size = new Size(275, 54);
+            titleLabel.Size = new Size(205, 54);
             titleLabel.TabIndex = 1;
             titleLabel.AutoEllipsis = true;
             titleLabel.ForeColor = Color.White;
@@ -372,15 +376,51 @@
             // _global
             //
             _global.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            _global.Location = new Point(345, 0);
+            _global.Location = new Point(275, 0);
             _global.Name = "_global";
-            _global.Size = new Size(955, 54);
+            _global.Size = new Size(841, 54);
             _global.TabIndex = 2;
             _global.AutoEllipsis = true;
             _global.ForeColor = Color.FromArgb(202, 220, 248);
             _global.Text = "0 个监控中      /      0 个已连接";
             _global.TextAlign = ContentAlignment.MiddleRight;
             _global.UseMnemonic = false;
+            //
+            // _import
+            //
+            _import.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            _import.Location = new Point(1132, 10);
+            _import.Name = "_import";
+            _import.Size = new Size(80, 34);
+            _import.TabIndex = 3;
+            _import.BackColor = Color.FromArgb(36, 60, 91);
+            _import.Cursor = Cursors.Hand;
+            _import.FlatAppearance.BorderColor = Color.FromArgb(93, 119, 154);
+            _import.FlatAppearance.MouseOverBackColor = Color.FromArgb(53, 83, 121);
+            _import.FlatStyle = FlatStyle.Flat;
+            _import.ForeColor = Color.White;
+            _import.Text = "导入";
+            _import.UseVisualStyleBackColor = false;
+            _tips.SetToolTip(_import, "断开当前协议后导入点表或恢复设备配置");
+            _import.Click += Import_Click;
+            //
+            // _export
+            //
+            _export.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            _export.Location = new Point(1220, 10);
+            _export.Name = "_export";
+            _export.Size = new Size(80, 34);
+            _export.TabIndex = 4;
+            _export.BackColor = Color.FromArgb(36, 60, 91);
+            _export.Cursor = Cursors.Hand;
+            _export.FlatAppearance.BorderColor = Color.FromArgb(93, 119, 154);
+            _export.FlatAppearance.MouseOverBackColor = Color.FromArgb(53, 83, 121);
+            _export.FlatStyle = FlatStyle.Flat;
+            _export.ForeColor = Color.White;
+            _export.Text = "导出";
+            _export.UseVisualStyleBackColor = false;
+            _tips.SetToolTip(_export, "导出当前协议的全部点位或设备配置");
+            _export.Click += Export_Click;
             //
             // deviceTabs
             //
@@ -4172,6 +4212,8 @@
         private Panel signalMark;
         private Label titleLabel;
         private Label _global;
+        private Button _import;
+        private Button _export;
         private TabControl deviceTabs;
         private TabPage tabVirtual;
         private Label pageVirtualConnectionTitle;
